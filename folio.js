@@ -32,7 +32,7 @@
  document.addEventListener('visibilitychange',updateClock);
 
  const works=collection.filter(p=>p.link);
- const albums=collection.filter(p=>p.images?.length);
+
  function title(parent,item,meta){
    const heading=el('div','heading',parent);
    const h2=el('h2',null,heading);
@@ -139,60 +139,11 @@
      }
    },{passive:false});
  }
- const gridIcon=n=>{
-   const unit=18/n;
-   let squares='';
-   for(let i=0;i<n*n;i++)squares+='<rect x="'+(4+(i%n)*unit)+'" y="'+(4+Math.floor(i/n)*unit)+'" width="'+(unit-2)+'" height="'+(unit-2)+'" rx=".6"/>';
-   return '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">'+squares+'</svg>';
- };
- const compactButtons=[],galleryViews=[];
- function gridMode(compact){
-   compactButtons.forEach(b=>state(b,b.dataset.size===(compact?'3':'2')));
-   galleryViews.forEach(v=>v.classList.toggle('dense',compact));
- }
- function makeAlbum(item){
-   const section=el('section','album',$('#albums'));
-   const top=el('div','album-top',section);
-   const n=item.images.length;
-   title(top,item,[n+(n===1?' image':' images'),item.medium].filter(Boolean).join(' · '));
-   if(n>1){
-     const group=el('div','layout-switch',top);
-     group.setAttribute('role','group');group.setAttribute('aria-label','Gallery layout');
-     [2,3].forEach(size=>{
-       const b=btn(group,'',size===2?'Large images':'Compact grid');
-       compactButtons.push(b);b.title=b.getAttribute('aria-label');b.dataset.size=size;
-       b.innerHTML=gridIcon(size);
-       b.onclick=()=>{gridMode(size===3);setPref('portfolio-density',String(size))};
-     });
-   }
-   const pictures=el('div','pictures',section);
-   galleryViews.push(pictures);
-   const album={title:item.title+(item.medium?' · '+item.medium:''),images:item.images};
-   item.images.forEach((frame,i)=>{
-     const label=frame.caption||frame.alt||('Image '+(i+1));
-     const b=btn(pictures,null,'Open '+label);
-     const img=el('img',null,b);img.alt=frame.alt||label;img.loading='lazy';img.decoding='async';
-     img.src=frame.thumb||frame.src;
-     if(frame.caption)el('span',null,b,frame.caption);
-     b.onclick=()=>window.showAlbum(album,i,b);
-   });
- }
- const projectLink=$('nav [href="#projects"]'),albumLink=$('nav [href="#gallery"]');
- if(!works.length||!albums.length)$('nav').hidden=true;
- let builtProjects=false,builtAlbums=false;
- const switchView=()=>{
-   const gallery=albums.length&&(location.hash==='#gallery'||!works.length);
-   if(gallery&&!builtAlbums){
-     albums.forEach(makeAlbum);gridMode(getPref('portfolio-density')==='3');builtAlbums=true
-   }else if(!gallery&&!builtProjects){
-     works.forEach(project);builtProjects=true
-   }
-   $('#albums').hidden=!gallery;$('#work').hidden=!!gallery;
-   (gallery?albumLink:projectLink).setAttribute('aria-current','page');
-   (gallery?projectLink:albumLink).removeAttribute('aria-current');
-   document.title='Jason Singh — '+(gallery?'Gallery':'Projects');
+ function route() {
+   if(location.hash==='#gallery'){location.replace('gallery/');return}
+   if(!$('#work').childElementCount)works.forEach(project);
    window.scrollTo(0,0);
- };
- window.addEventListener('hashchange',switchView);
- switchView();
+ }
+ window.addEventListener('hashchange',route);
+ route();
 })();

@@ -1,8 +1,4 @@
-// Public index. The page never imports repositories or photos automatically.
-// Add a project with { title: 'Name', link: 'https://...', meta: '...', cover: 'cover.jpg' }.
-// For an album, use { title: 'Name', meta: '...', images: [{ src: 'one.jpg', alt: 'Description', caption: 'Caption' }] }.
-// An entry with a link appears in Projects. An entry with images also appears in Gallery.
-// Files and thumbnails may use paths relative to this folder, or full URLs.
+// Only public projects belong here. Previews stay with each project.
 const collection = [
   {
     title: 'Vadaketh House',
